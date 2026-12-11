@@ -5,17 +5,23 @@
 //   npx wrangler secret put MCP_AUTH_TOKEN   # owner bearer (maps to userId "owner")
 //   npx wrangler secret put MEMORY_ENC_KEY   # 64 hex chars / 32 bytes (AES-256 at rest)
 //   npx wrangler secret put RESEND_API_KEY   # only if you enable email provisioning
+//   npx wrangler secret put GITHUB_TOKEN     # optional: owner-only default for gh_* tools
 //   npx wrangler deploy
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sassymcp-edge",
   "main": "src/index.ts",
-  "compatibility_date": "2026-05-01",
+  "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "migrations": [
     {
       "tag": "v1",
       "new_sqlite_classes": ["SassyEdgeMCP"]
+    },
+    {
+      // Per-user hub: memory, state, crosslink, peers, call stats, encrypted secrets
+      "tag": "v2",
+      "new_sqlite_classes": ["UserHub"]
     }
   ],
   "durable_objects": {
@@ -23,6 +29,10 @@
       {
         "name": "MCP_OBJECT",
         "class_name": "SassyEdgeMCP"
+      },
+      {
+        "name": "USER_HUB",
+        "class_name": "UserHub"
       }
     ]
   },
@@ -39,7 +49,7 @@
   "r2_buckets": [
     {
       "binding": "DOWNLOADS",
-      "bucket_name": "REPLACE_WITH_YOUR_R2_BUCKET_NAME"
+      "bucket_name": "replace-with-your-r2-bucket"
     }
   ],
   // Multi-tenant provisioning settings (safe to commit — no secrets here).
@@ -48,7 +58,8 @@
     "PUBLIC_BASE_URL": "https://sassymcp-edge.<your-subdomain>.workers.dev",
     "TOKEN_TTL_DAYS": "30",
     "MAX_USERS": "500",
-    "ALLOWLIST_ONLY": "0"
+    "ALLOWLIST_ONLY": "0",
+    "RATE_LIMIT_PER_MIN": "240"
   },
   "observability": {
     "enabled": true

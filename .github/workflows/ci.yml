@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-fund
+      - run: npm audit --audit-level=moderate
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - name: smoke + oauth against wrangler dev
+        run: |
+          umask 077
+          TOKEN=$(openssl rand -hex 32)
+          printf 'MCP_AUTH_TOKEN=%s\nMEMORY_ENC_KEY=%s\nPUBLIC_BASE_URL=http://localhost:8787\n' "$TOKEN" "$(openssl rand -hex 32)" > .dev.vars
+          WRANGLER_SEND_METRICS=false npx wrangler dev --port 8787 --ip 127.0.0.1 > wrangler.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8787/ && break; sleep 1; done
+          EDGE_URL=http://localhost:8787 EDGE_TOKEN=$TOKEN node test/smoke.mjs
+          EDGE_URL=http://localhost:8787 EDGE_TOKEN=$TOKEN node test/oauth-flow.mjs
+      - if: failure()
+        run: tail -100 wrangler.log || true
