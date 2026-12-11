@@ -1,7 +1,6 @@
 <!--
    SPDX-License-Identifier: MIT
    Copyright (c) 2026 Shane Smith / Sassy Consulting LLC. See LICENSE.
-   CodeMark: SCLLC1-sassymcp_edge-U4DF5UOLUULT
 -->
 # sassymcp-edge
 
