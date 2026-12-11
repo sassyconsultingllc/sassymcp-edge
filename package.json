@@ -1,6 +1,6 @@
 {
   "name": "sassymcp-edge",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -9,17 +9,23 @@
     "deploy": "wrangler deploy",
     "dev:personal": "wrangler dev --config wrangler.personal.jsonc",
     "deploy:personal": "wrangler deploy --config wrangler.personal.jsonc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:unit": "esbuild src/tools/github.ts --bundle --platform=node --format=esm --outfile=test/.build/gh.mjs --log-level=warning && esbuild src/lib/diff.ts --bundle --platform=node --format=esm --outfile=test/.build/diff.mjs --log-level=warning && node test/github-client.test.mjs && node test/diff.test.mjs",
+    "smoke": "node test/smoke.mjs",
+    "audit": "npm audit --omit=dev && npm audit"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260610.1",
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "esbuild": "^0.28.2",
     "typescript": "^6.0.3",
-    "wrangler": "^4.99.0"
+    "wrangler": "^4.173.1"
   },
   "dependencies": {
-    "@cloudflare/workers-oauth-provider": "^0.7.2",
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "agents": "^0.15.0",
-    "zod": "^4.4.3"
+    "@cloudflare/workers-oauth-provider": "^1.4.2",
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "agents": "^0.36.0",
+    "zod": "^4.6.6"
   }
 }
